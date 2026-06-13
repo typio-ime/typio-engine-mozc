@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PKG_CONFIG_PATH: /home/runner/.local/lib/pkgconfig
+  LD_LIBRARY_PATH: /home/runner/.local/lib
+
+jobs:
+  build:
+    name: Build against typio-engine-abi
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            meson ninja-build pkg-config \
+            protobuf-compiler libprotobuf-dev
+
+      - name: Checkout libtypio
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/libtypio
+          path: _libtypio
+
+      - name: Build & install libtypio
+        run: |
+          meson setup _libtypio/build _libtypio \
+            --prefix="$HOME/.local" -Dbuild_tests=false
+          ninja -C _libtypio/build install
+
+      - name: Configure
+        run: meson setup build --prefix="$HOME/.local"
+
+      - name: Build
+        run: ninja -C build
+
+      - name: Verify install layout
+        run: |
+          stage="$RUNNER_TEMP/typio-engine-mozc-stage"
+          meson install -C build --destdir "$stage"
+
+          prefix="$stage$HOME/.local"
+          test -x "$prefix/libexec/typio/engines/typio-engine-mozc"
+          test -f "$prefix/share/typio/engines/typio-engine-mozc.toml"
+          test -f "$prefix/share/licenses/typio-engine-mozc/LICENSE.mozc"
+
+          for icon in \
+            typio-mozc-symbolic \
+            typio-mozc-katakana-symbolic \
+            typio-mozc-half-katakana-symbolic \
+            typio-mozc-direct-symbolic \
+            typio-mozc-half-ascii-symbolic \
+            typio-mozc-full-ascii-symbolic
+          do
+            test -f "$prefix/share/icons/hicolor/scalable/apps/$icon.svg"
+          done

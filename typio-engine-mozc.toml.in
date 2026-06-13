@@ -1,0 +1,13 @@
+name = "mozc"
+type = "keyboard"
+protocol = "typio-engine-protocol"
+display_name = "Mozc"
+description = "Japanese input engine powered by Mozc."
+author = "Typio"
+icon = "typio-mozc-symbolic"
+language = "ja"
+languages = ["ja"]
+command = "@ENGINE_COMMAND@"
+args = []
+required = ["preedit", "candidates"]
+optional = ["prediction", "learning"]

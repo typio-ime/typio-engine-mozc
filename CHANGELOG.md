@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- Ship freedesktop symbolic icons for every Mozc composition mode, install
+  them into the hicolor theme, and use their canonical `-symbolic` names in
+  the manifest and runtime engine metadata.
+- Report the active keyboard mode after every mode-affecting request: the
+  worker now appends an `ACTIVE_MODE` line to `process-key`, `set-active-mode`,
+  `reset`, and `focus-in` replies, so the host's indicator and tray track
+  Mozc's composition mode (Hiragana/Katakana/ASCII/…) over the IPC boundary.
+- `MODE` / `ACTIVE_MODE` lines now carry a trailing `salience` field
+  (`0` quiet, `1` notable) after `is_active`, preserving the engine's on-focus
+  auto-reveal intent.
+
+## [0.2.0] - 2026-06-06
+
+### Changed
+
+- Build Mozc as a direct engine executable with a TOML manifest.
+- Install the private worker under `<libexecdir>/typio/engines` and the
+  manifest under `<datadir>/typio/engines`.
+- Generate a relative-command manifest for development and an absolute-command
+  manifest for installed packages.
