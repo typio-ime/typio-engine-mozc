@@ -889,6 +889,30 @@ static void mozc_destroy(TypioEngine *engine) {
     typio_engine_set_user_data(engine, nullptr);
 }
 
+/* The engine is no longer active. Mozc holds no engine-wide resources beyond
+ * what mozc_destroy releases; per-context composition is already reverted by
+ * mozc_focus_out when the host deactivates the input context. */
+static void mozc_deactivate(TypioEngine *engine) {
+    (void)engine;
+}
+
+/* Per-key live reaction is unnecessary for mozc: its only configured values
+ * affect session startup, which reload_config covers. */
+static void mozc_on_config_change(TypioEngine *engine,
+                                  const char *key,
+                                  const char *value) {
+    (void)engine;
+    (void)key;
+    (void)value;
+}
+
+/* Mozc talks to a long-lived mozc_server over UDS; if mozc_init succeeded the
+ * engine is ready. There is no asynchronous warm-up path. */
+static TypioEngineAvailability mozc_availability(TypioEngine *engine) {
+    (void)engine;
+    return TYPIO_ENGINE_READY;
+}
+
 static void mozc_focus_in(TypioEngine *engine, TypioInputContext *ctx) {
     TypioMozcSession *session = mozc_get_session(engine, ctx, true);
     if (session && mozc_mode_is_ascii(session->mode)) {
@@ -1185,10 +1209,13 @@ static const TypioEngineInfo mozc_engine_info = {
 static const TypioEngineBaseOps mozc_base_ops = {
     .init = mozc_init,
     .destroy = mozc_destroy,
+    .deactivate = mozc_deactivate,
     .focus_in = mozc_focus_in,
     .focus_out = mozc_focus_out,
     .reset = mozc_reset,
     .reload_config = mozc_reload_config,
+    .on_config_change = mozc_on_config_change,
+    .availability = mozc_availability,
 };
 
 static const TypioKeyboardEngineOps mozc_keyboard_ops = {
