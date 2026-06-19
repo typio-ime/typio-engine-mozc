@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-06-19
+
 ### Changed
 
 - Ship freedesktop symbolic icons for every Mozc composition mode, install
@@ -19,6 +21,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MODE` / `ACTIVE_MODE` lines now carry a trailing `salience` field
   (`0` quiet, `1` notable) after `is_active`, preserving the engine's on-focus
   auto-reveal intent.
+
+### Fixed
+
+- `mozc_base_ops` now provides `deactivate`, `on_config_change` and
+  `availability`, matching the `TypioEngineBaseOps` contract in
+  `libtypio include/typio/abi/engine.h` (all callbacks must be present;
+  supply a no-op when the behaviour is not needed).
+- `worker_main.c` is byte-identical to the shared harness used by the
+  other engine workers: computed protocol hello engine_type, safer
+  teardown ordering (deactivate → instance → engine).
 
 ## [0.2.0] - 2026-06-06
 
