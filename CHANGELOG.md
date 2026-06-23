@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-06-23
+
 ### Fixed
 
 - **Engine info language aligned with manifest.** `mozc_engine_info.language`

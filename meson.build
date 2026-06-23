@@ -1,5 +1,5 @@
 project('typio-engine-mozc', 'c', 'cpp',
-    version: '0.2.1',
+    version: '0.2.2',
     default_options: [
         'c_std=c23',
         'cpp_std=c++17',
