@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Mozc server-path schema.** The worker now publishes
+  `engines.mozc.server_path` during discovery, so strict config validation and
+  settings clients can use the existing server override before activation.
+
+### Changed
+
+- **ABI compatibility gate.** The worker validates the engine's exported ABI
+  version before reading schema metadata or constructing the C++ engine.
+
+- **Schema-first worker handshake.** The shared worker now publishes engine
+  config metadata in EngineHello before constructing the engine, supports
+  host discovery probes that close before HostHello, and rejects a factory
+  missing its required keyboard operation.
+
 ## [0.2.2] - 2026-06-23
 
 ### Fixed

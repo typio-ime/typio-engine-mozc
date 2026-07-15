@@ -8,6 +8,7 @@
 
 extern "C" {
 #include "typio/abi/abi.h"
+#include "typio/schema/config_schema.h"
 }
 
 /* Engine version reported in TypioEngineInfo. Defined by the build
@@ -1229,6 +1230,29 @@ static const TypioKeyboardEngineOps mozc_keyboard_ops = {
 static TypioKeyboardEngine *mozc_engine_create(void) {
     return typio_keyboard_engine_new(&mozc_engine_info, &mozc_base_ops,
                                      &mozc_keyboard_ops);
+}
+
+static const TypioConfigField mozc_config_fields[] = {
+    {
+        .key = "engines.mozc.server_path",
+        .type = TYPIO_FIELD_STRING,
+        .def = {.s = MOZC_SERVER_PATH},
+        .ui_label = "Mozc server executable",
+        .ui_section = "mozc",
+        .ui_min = 0,
+        .ui_max = 0,
+        .ui_step = 0,
+        .ui_options = nullptr,
+        .runtime_property = nullptr,
+    },
+};
+
+TYPIO__EXTERN_C TYPIO_EXPORT const TypioConfigField *
+typio_engine_get_config_schema(size_t *out_count) {
+    if (out_count) {
+        *out_count = sizeof(mozc_config_fields) / sizeof(mozc_config_fields[0]);
+    }
+    return mozc_config_fields;
 }
 
 /* Emits typio_engine_abi_version, typio_engine_get_info, and

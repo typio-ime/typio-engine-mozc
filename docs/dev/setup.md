@@ -43,10 +43,9 @@ repeatable and takes highest precedence. Point the host at `build/`, which
 contains both the worker and its development manifest:
 
 ```bash
-# From the typio-linux repository.
-LD_LIBRARY_PATH=../libtypio/target/release \
-  ./build/src/typio --verbose \
-  --engine-dir ../typio-engine-mozc/build
+LD_LIBRARY_PATH=/path/to/typio/target/release \
+  /path/to/typio/target/release/typio --verbose \
+  --engine-dir "$PWD/build"
 ```
 
 To load this engine alongside others, repeat `--engine-dir` or set the
@@ -58,15 +57,17 @@ export TYPIO_ENGINE_PATH="/path/to/typio-engine-mozc/build:/path/to/typio-engine
 
 The host auto-scans only its compile-time system manifest directory;
 `--engine-dir` and `$TYPIO_ENGINE_PATH` are explicit opt-ins, and no per-user
-directory is scanned by default (see typio-linux ADR-0025).
+directory is scanned by default (see
+[Typio ADR-0025](https://github.com/typio-ime/typio/blob/main/docs/adr/0025-engine-discovery-search-path.md)).
 
 ## Local Dependencies
 
-When libtypio is not installed system-wide, point pkg-config at a local
-checkout's build output before configuring:
+When libtypio is not installed system-wide, build `typio-core` from the Typio
+workspace and point pkg-config at its release output before configuring:
 
 ```bash
-PKG_CONFIG_PATH=../libtypio/target/release meson setup build
+cargo build --release -p typio-core --manifest-path /path/to/typio/Cargo.toml
+PKG_CONFIG_PATH=/path/to/typio/target/release meson setup build
 ```
 
 Pre-1.0, libtypio ships its engine ABI version inside the package version, so
@@ -88,6 +89,8 @@ against **each** libtypio release until Typio Engine Protocol is stabilized.
 ## See Also
 
 - [README](../../README.md) — what the engine is and the shortest build path.
-- libtypio `docs/engine-author.md` — the engine ABI and authoring contract.
-- typio-linux `docs/reference/engine-discovery.md` — the host's discovery
-  precedence, filename rules, and per-engine icon directory.
+- [Typio engine-author guide](https://github.com/typio-ime/typio/blob/main/crates/typio-core/docs/engine-author.md)
+  — the engine ABI and authoring contract.
+- [Typio engine discovery reference](https://github.com/typio-ime/typio/blob/main/docs/reference/engine-discovery.md)
+  — the host's discovery precedence, filename rules, and per-engine icon
+  directory.
