@@ -1,4 +1,5 @@
 # Build directories
+target/
 build/
 build-meson/
 build-headless/

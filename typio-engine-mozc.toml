@@ -5,9 +5,13 @@ display_name = "Mozc"
 description = "Japanese input engine powered by Mozc."
 author = "Typio"
 icon = "typio-mozc-symbolic"
-language = "ja"
 languages = ["ja"]
-command = "@ENGINE_COMMAND@"
+command = "./target/release/typio-engine-mozc"
 args = []
 required = ["preedit", "candidates"]
 optional = ["prediction", "learning"]
+
+[sandbox]
+network = false
+read_paths = ["/proc/net/unix"]
+write_paths = ["~/.mozc", "~/.config/mozc"]
